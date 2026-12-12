@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars and set your Google Cloud project values.
+project_id  = "your-gcp-project-id"
+region      = "us-central1"
+environment = "production"
+
+api_image = "us-central1-docker.pkg.dev/your-gcp-project-id/cloud-run-source-deploy/marketing-intel-api:latest"
+web_image = "us-central1-docker.pkg.dev/your-gcp-project-id/cloud-run-source-deploy/marketing-intel-web:latest"
+
+# Optional: enable once APIs are active in your project
+enable_secret_manager = true
+enable_workflows      = true
+enable_monitoring     = true

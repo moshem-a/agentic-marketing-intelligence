@@ -1,0 +1,21 @@
+# Cloud Build pipeline for marketing-intel-api (non-root Python 3.13 + ADK 2)
+steps:
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/marketing-intel-api:${_TAG}"
+      - "-f"
+      - "Dockerfile"
+      - "."
+
+images:
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/marketing-intel-api:${_TAG}"
+
+substitutions:
+  _REGION: "us-central1"
+  _REPO: "cloud-run-source-deploy"
+  _TAG: "latest"
+
+options:
+  logging: CLOUD_LOGGING_ONLY

@@ -1,0 +1,114 @@
+{
+  "metadata": {
+    "platform": "Agentic Marketing Intelligence Platform",
+    "project_id": "<GCP_PROJECT_ID>",
+    "model_id": "gemini-4-hydrogen",
+    "note": "Activate via Terraform enable_monitoring=true once monitoring.googleapis.com is enabled in Cloud Console."
+  },
+  "dashboard": {
+    "displayName": "Marketing Intelligence — Agentic Platform Health",
+    "mosaicLayout": {
+      "columns": 12,
+      "tiles": [
+        {
+          "width": 6,
+          "height": 4,
+          "widget": {
+            "title": "API P95 Request Latency (ms)",
+            "xyChart": {
+              "dataSets": [
+                {
+                  "timeSeriesQuery": {
+                    "timeSeriesFilter": {
+                      "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"marketing-intel-api\" AND metric.type=\"run.googleapis.com/request_latencies\"",
+                      "aggregation": {
+                        "alignmentPeriod": "60s",
+                        "perSeriesAligner": "ALIGN_PERCENTILE_95"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "xPos": 6,
+          "width": 6,
+          "height": 4,
+          "widget": {
+            "title": "API 5xx Error Count",
+            "xyChart": {
+              "dataSets": [
+                {
+                  "timeSeriesQuery": {
+                    "timeSeriesFilter": {
+                      "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"marketing-intel-api\" AND metric.type=\"run.googleapis.com/request_count\" AND metric.labels.response_code_class=\"5xx\"",
+                      "aggregation": {
+                        "alignmentPeriod": "60s",
+                        "perSeriesAligner": "ALIGN_SUM"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "yPos": 4,
+          "width": 6,
+          "height": 4,
+          "widget": {
+            "title": "BigQuery Scanned Bytes Billed",
+            "xyChart": {
+              "dataSets": [
+                {
+                  "timeSeriesQuery": {
+                    "timeSeriesFilter": {
+                      "filter": "resource.type=\"bigquery_project\" AND metric.type=\"bigquery.googleapis.com/query/scanned_bytes_billed\"",
+                      "aggregation": {
+                        "alignmentPeriod": "300s",
+                        "perSeriesAligner": "ALIGN_SUM"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "xPos": 6,
+          "yPos": 4,
+          "width": 6,
+          "height": 4,
+          "widget": {
+            "title": "Autonomous Workflow Pub/Sub DLQ Depth",
+            "xyChart": {
+              "dataSets": [
+                {
+                  "timeSeriesQuery": {
+                    "timeSeriesFilter": {
+                      "filter": "resource.type=\"pubsub_subscription\" AND resource.labels.subscription_id=\"marketing-intel-workflows-dlq-sub\" AND metric.type=\"pubsub.googleapis.com/subscription/num_undelivered_messages\"",
+                      "aggregation": {
+                        "alignmentPeriod": "60s",
+                        "perSeriesAligner": "ALIGN_MAX"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "alert_policies": [
+    {"name": "api_p95_latency_gt_15s", "threshold_ms": 15000, "window": "300s"},
+    {"name": "api_5xx_spike", "threshold_count": 5, "window": "300s"},
+    {"name": "bigquery_bytes_billed_hourly_cap", "threshold_bytes": 5368709120, "window": "3600s"},
+    {"name": "workflow_dlq_nonzero", "threshold_messages": 0, "window": "60s"}
+  ]
+}

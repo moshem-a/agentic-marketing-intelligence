@@ -1,0 +1,17 @@
+.git/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+frontend/
+documentation/
+presentations/
+infrastructure/
+specs/
+tests/
+*.pem
+*.key
+*-key.json
+.DS_Store

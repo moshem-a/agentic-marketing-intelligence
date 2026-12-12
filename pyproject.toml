@@ -1,0 +1,41 @@
+[project]
+name = "marketing-intelligence-platform"
+version = "1.0.0"
+description = "Proactive Multi-Agent AI Marketing Intelligence Platform on Google Cloud Platform (Gemini 4 Hydrogen, BigQuery, Google ADK, Cloud Run)"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "google-genai>=3.2.0",
+    "google-adk>=2.10.0",
+    "google-cloud-bigquery>=3.30.0",
+    "google-cloud-pubsub>=2.28.0",
+    "google-cloud-trace>=1.15.0",
+    "google-cloud-logging>=3.11.0",
+    "google-cloud-secret-manager>=2.22.0",
+    "opentelemetry-api>=1.39.0,<1.46.0",
+    "opentelemetry-sdk>=1.39.0,<1.46.0",
+    "opentelemetry-exporter-gcp-trace>=1.9.0",
+    "protobuf>=5.29.0,<7.0.0",
+    "pandas>=2.2.0",
+    "numpy>=2.0.0",
+    "scipy>=1.14.0",
+    "scikit-learn>=1.6.0",
+    "pyarrow>=18.0.0",
+    "httpx>=0.28.0",
+    "tenacity>=9.0.0",
+    "sqlglot>=25.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests", "evaluation"]
+pythonpath = ["."]

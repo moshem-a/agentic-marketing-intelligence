@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.local
+frontend/node_modules/
+frontend/.next/
+presentations/
+infrastructure/terraform/.terraform/
+infrastructure/terraform/*.tfstate*
+infrastructure/terraform/terraform.tfvars
+*.log
+.DS_Store
+*.pem
+*.key
+*-key.json

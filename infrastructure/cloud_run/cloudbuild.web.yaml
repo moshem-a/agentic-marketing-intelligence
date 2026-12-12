@@ -1,0 +1,21 @@
+# Cloud Build pipeline for marketing-intel-web (submitted with context: frontend/)
+steps:
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/marketing-intel-web:${_TAG}"
+      - "-f"
+      - "Dockerfile"
+      - "."
+
+images:
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/marketing-intel-web:${_TAG}"
+
+substitutions:
+  _REGION: "us-central1"
+  _REPO: "cloud-run-source-deploy"
+  _TAG: "latest"
+
+options:
+  logging: CLOUD_LOGGING_ONLY

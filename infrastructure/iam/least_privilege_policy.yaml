@@ -1,0 +1,39 @@
+# Least-Privilege IAM Specification — Agentic Marketing Intelligence Platform
+# Project: <GCP_PROJECT_ID>
+# Security Invariant: ZERO static service account JSON keys; ZERO project-wide BigQuery dataViewer roles.
+
+service_accounts:
+  - email: marketing-intel-sa@<GCP_PROJECT_ID>.iam.gserviceaccount.com
+    purpose: Cloud Run runtime identity for marketing-intel-api (FastAPI + Google ADK 2 + Vertex AI + BigQuery)
+    project_roles:
+      - roles/bigquery.jobUser
+      - roles/aiplatform.user
+      - roles/cloudtrace.agent
+      - roles/logging.logWriter
+      - roles/pubsub.publisher
+    dataset_acls:
+      marketing_intelligence: WRITER
+      marketing_intelligence_demo: WRITER
+      marketing_intelligence_test: WRITER
+      marketing_intelligence_ground_truth: NONE  # STRICTLY ISOLATED — 403 enforced by BigQuery IAM
+
+  - email: marketing-intel-web-sa@<GCP_PROJECT_ID>.iam.gserviceaccount.com
+    purpose: Cloud Run runtime identity for marketing-intel-web (Next.js App Router BFF)
+    project_roles:
+      - roles/cloudtrace.agent
+      - roles/logging.logWriter
+    service_roles:
+      marketing-intel-api: roles/run.invoker
+    bigquery_access: NONE
+    vertex_ai_access: NONE
+
+  - email: marketing-intel-scheduler-sa@<GCP_PROJECT_ID>.iam.gserviceaccount.com
+    purpose: Dedicated OIDC identity for Cloud Scheduler, Pub/Sub push delivery, and Cloud Workflows
+    project_roles:
+      - roles/logging.logWriter
+    topic_roles:
+      marketing-intel-workflows: roles/pubsub.publisher
+    service_roles:
+      marketing-intel-api: roles/run.invoker
+    bigquery_access: NONE
+    vertex_ai_access: NONE

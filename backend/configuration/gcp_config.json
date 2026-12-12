@@ -1,0 +1,35 @@
+{
+  "GCP_PROJECT_ID": "your-gcp-project-id",
+  "GCP_REGION": "us-central1",
+  "VERTEX_LOCATION": "global",
+  "BIGQUERY_LOCATION": "US",
+  "BIGQUERY_DATASET": "marketing_intelligence",
+  "BIGQUERY_DATASETS": {
+    "primary": "marketing_intelligence",
+    "demo": "marketing_intelligence_demo",
+    "test": "marketing_intelligence_test",
+    "ground_truth": "marketing_intelligence_ground_truth"
+  },
+  "VERTEX_MODEL_ID": "gemini-4-hydrogen",
+  "CLOUD_RUN_REGION": "us-central1",
+  "ENVIRONMENT": "production",
+  "RUNTIME_SERVICE_ACCOUNT": "marketing-intel-sa@your-gcp-project-id.iam.gserviceaccount.com",
+  "REASONING_LEVELS": {
+    "LOW": "LOW",
+    "MEDIUM": "MEDIUM",
+    "HIGH": "HIGH",
+    "XHIGH": "XHIGH"
+  },
+  "THRESHOLDS": {
+    "anomaly_zscore_warning": 2.2,
+    "anomaly_zscore_critical": 3.0,
+    "creative_fatigue_ctr_drop_pct": -0.20,
+    "creative_fatigue_cpi_rise_pct": 0.15,
+    "attribution_maturity_days": 7,
+    "min_experiment_sample_size": 1000,
+    "fraud_click_to_install_threshold": 0.45,
+    "fraud_d1_retention_ceiling": 0.10,
+    "variable_cost_rate": 0.30,
+    "bq_max_bytes_billed": 500000000
+  }
+}

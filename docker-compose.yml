@@ -1,0 +1,78 @@
+# Local development compose (strictly 127.0.0.1 loopback binding, zero static SA keys)
+
+services:
+  marketing-intel-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: marketing-intel-api
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      PORT: "8080"
+      ENVIRONMENT: "local"
+      GCP_PROJECT_ID: "${GCP_PROJECT_ID:?Set GCP_PROJECT_ID in .env}"
+      GCP_REGION: "${GCP_REGION:-us-central1}"
+      CLOUD_RUN_REGION: "${CLOUD_RUN_REGION:-us-central1}"
+      VERTEX_LOCATION: "global"
+      VERTEX_MODEL_ID: "gemini-4-hydrogen"
+      GOOGLE_GENAI_USE_VERTEXAI: "true"
+      GOOGLE_CLOUD_PROJECT: "${GCP_PROJECT_ID:?Set GCP_PROJECT_ID in .env}"
+      GOOGLE_CLOUD_LOCATION: "global"
+      BIGQUERY_LOCATION: "US"
+      BIGQUERY_DATASET: "${BIGQUERY_DATASET:-marketing_intelligence}"
+      BIGQUERY_DEMO_DATASET: "${BIGQUERY_DEMO_DATASET:-marketing_intelligence_demo}"
+      BIGQUERY_TEST_DATASET: "${BIGQUERY_TEST_DATASET:-marketing_intelligence_test}"
+      BQ_MAX_BYTES_BILLED: "${BQ_MAX_BYTES_BILLED:-500000000}"
+      API_RATE_LIMIT_PER_MINUTE: "${API_RATE_LIMIT_PER_MINUTE:-120}"
+      ALLOWED_ORIGINS: "http://127.0.0.1:3000,http://localhost:3000"
+      PUBSUB_WORKFLOW_TOPIC: "${PUBSUB_WORKFLOW_TOPIC:-marketing-intel-workflows}"
+      APP_SESSION_SECRET: "${APP_SESSION_SECRET:-}"
+      GOOGLE_APPLICATION_CREDENTIALS: "/app/.config/gcloud/application_default_credentials.json"
+    volumes:
+      - "${HOME}/.config/gcloud:/app/.config/gcloud:ro"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+    networks:
+      - marketing_intel_net
+
+  marketing-intel-web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: marketing-intel-web
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: "production"
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      ENVIRONMENT: "local"
+      BACKEND_INTERNAL_URL: "http://marketing-intel-api:8080"
+    depends_on:
+      marketing-intel-api:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - marketing_intel_net
+
+networks:
+  marketing_intel_net:
+    driver: bridge

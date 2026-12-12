@@ -1,0 +1,48 @@
+# Google Cloud Workflows Orchestrator (ready for immediate activation once workflows.googleapis.com is enabled)
+# Live orchestration currently executes via enabled Cloud Scheduler -> Pub/Sub -> Cloud Run OIDC.
+
+main:
+  params: [args]
+  steps:
+    - init:
+        assign:
+          - cadence: ${default(map.get(args, "cadence"), "daily")}
+          - api_base: ${sys.get_env("MARKETING_INTEL_API_URL")}
+          - dataset: ${default(map.get(args, "dataset"), "marketing_intelligence")}
+    - validate_cadence:
+        switch:
+          - condition: ${cadence in ["hourly", "daily", "weekly", "monthly"]}
+            next: trigger_workflow
+        next: invalid_cadence
+    - trigger_workflow:
+        try:
+          call: http.post
+          args:
+            url: ${api_base + "/api/workflows/run/" + cadence}
+            auth:
+              type: OIDC
+              audience: ${api_base}
+            headers:
+              Content-Type: "application/json"
+            body:
+              cadence: ${cadence}
+              dataset: ${dataset}
+              trigger_source: "cloud_workflows"
+            timeout: 300
+          result: workflow_response
+        retry:
+          predicate: ${http.default_retry_predicate}
+          max_retries: 3
+          backoff:
+            initial_delay: 5
+            max_delay: 60
+            multiplier: 2
+    - return_result:
+        return:
+          status: "completed"
+          cadence: ${cadence}
+          http_code: ${workflow_response.code}
+          summary: ${workflow_response.body}
+    - invalid_cadence:
+        raise:
+          message: ${"Unsupported cadence: " + cadence}

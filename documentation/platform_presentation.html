@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-notes="on" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>System Architecture Deck — Agentic Marketing Intelligence Platform</title>
+  <style>
+    :root {
+      --bg-page-light: #f4f6fb;
+      --bg-page-dark: #090d16;
+      --bg-surface-light: #ffffff;
+      --bg-surface-dark: #111827;
+      --bg-elevated-light: #f8fafc;
+      --bg-elevated-dark: #1a2234;
+      --border-subtle-light: #e2e8f0;
+      --border-subtle-dark: #263147;
+      --text-primary-light: #0f172a;
+      --text-primary-dark: #f1f5f9;
+      --text-muted-light: #475569;
+      --text-muted-dark: #94a3b8;
+      --accent-light: #2563eb;
+      --accent-dark: #60a5fa;
+
+      --bg-page: light-dark(var(--bg-page-light), var(--bg-page-dark));
+      --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+      --bg-elevated: light-dark(var(--bg-elevated-light), var(--bg-elevated-dark));
+      --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+      --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+      --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+      --accent: light-dark(var(--accent-light), var(--accent-dark));
+      color-scheme: light dark;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg-page: var(--bg-page-light);
+      --bg-surface: var(--bg-surface-light);
+      --bg-elevated: var(--bg-elevated-light);
+      --border-subtle: var(--border-subtle-light);
+      --text-primary: var(--text-primary-light);
+      --text-muted: var(--text-muted-light);
+      --accent: var(--accent-light);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-page: var(--bg-page-dark);
+      --bg-surface: var(--bg-surface-dark);
+      --bg-elevated: var(--bg-elevated-dark);
+      --border-subtle: var(--border-subtle-dark);
+      --text-primary: var(--text-primary-dark);
+      --text-muted: var(--text-muted-dark);
+      --accent: var(--accent-dark);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      background: var(--bg-page); color: var(--text-primary);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-notes="off"] .speaker-notes { display: none !important; }
+
+    .topbar { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface); padding: 0.65rem 1rem; }
+    .topbar-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .brand { display: flex; align-items: center; gap: 0.6rem; }
+    .brand-icon { width: 30px; height: 30px; border-radius: 8px; background: rgba(37, 99, 235, 0.14); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+    .brand-title { font-weight: 700; font-size: 0.9rem; line-height: 1.2; }
+    .brand-sub { font-size: 0.72rem; color: var(--text-muted); }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .pill-group { display: inline-flex; padding: 2px; border-radius: 0.55rem; border: 1px solid var(--border-subtle); background: var(--bg-elevated); }
+    .btn { border: 1px solid transparent; background: transparent; color: var(--text-primary); padding: 0.35rem 0.7rem; border-radius: 0.45rem; font-size: 0.75rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.15s ease; }
+    .btn:hover { color: var(--accent); }
+    .btn.active { background: #2563eb; color: #ffffff; }
+    .btn-outline { border: 1px solid var(--border-subtle); background: var(--bg-elevated); }
+    .btn-outline:hover { border-color: #2563eb; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .stage { flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 1.25rem 1rem; display: flex; flex-direction: column; justify-content: center; }
+    .slide { display: none; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 0.85rem; padding: 1.5rem 1.75rem; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05); gap: 1.1rem; flex-direction: column; }
+    .slide.active { display: flex; }
+
+    .slide-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border-subtle); }
+    .badge { display: inline-block; padding: 0.18rem 0.6rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: rgba(37, 99, 235, 0.14); color: var(--accent); }
+    .tag { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; margin-inline-start: 0.5rem; }
+    .slide-title { margin: 0.35rem 0 0.2rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    .slide-sub { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+    .stack-chip { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); padding: 0.35rem 0.65rem; border-radius: 0.5rem; border: 1px solid var(--border-subtle); background: var(--bg-elevated); }
+
+    .diagram-box { border: 1px solid var(--border-subtle); background: var(--bg-elevated); border-radius: 0.75rem; padding: 0.85rem; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
+    .kpi-card { border-radius: 0.75rem; border: 1px solid var(--border-subtle); background: var(--bg-elevated); padding: 0.9rem; }
+    .kpi-val { font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
+    .kpi-lbl { font-size: 0.78rem; font-weight: 700; margin-top: 0.3rem; }
+    .kpi-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.15rem; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.7rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 0.7rem; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 0.6rem; }
+
+    .card-item { border: 1px solid var(--border-subtle); background: var(--bg-surface); border-radius: 0.65rem; padding: 0.65rem 0.75rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .blue { color: #3b82f6; } .emerald { color: #10b981; } .purple { color: #8b5cf6; } .amber { color: #f59e0b; } .red { color: #ef4444; }
+    .border-blue { border-color: rgba(59, 130, 246, 0.45); background: rgba(59, 130, 246, 0.06); }
+    .border-emerald { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.06); }
+    .border-purple { border-color: rgba(139, 92, 246, 0.45); background: rgba(139, 92, 246, 0.06); }
+    .border-amber { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.06); }
+    .border-red { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.06); border-style: dashed; }
+
+    .takeaways { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.65rem; padding-top: 0.85rem; border-top: 1px solid var(--border-subtle); }
+    .takeaway { border: 1px solid var(--border-subtle); background: var(--bg-elevated); border-radius: 0.55rem; padding: 0.55rem 0.7rem; font-size: 0.77rem; line-height: 1.4; display: flex; gap: 0.5rem; align-items: flex-start; }
+    .takeaway-num { width: 18px; height: 18px; border-radius: 999px; flex-shrink: 0; background: rgba(37, 99, 235, 0.14); color: var(--accent); font-size: 0.68rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+
+    .speaker-notes { border: 1px solid rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.07); border-radius: 0.75rem; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.55rem; }
+    .notes-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: 0.73rem; font-weight: 800; text-transform: uppercase; color: #d97706; }
+    .notes-hook { margin: 0; font-size: 0.84rem; font-weight: 600; line-height: 1.45; }
+    .notes-list { margin: 0; padding-inline-start: 1.15rem; font-size: 0.79rem; line-height: 1.5; }
+    .notes-list li { margin-bottom: 0.25rem; }
+
+    .footerbar { position: sticky; bottom: 0; z-index: 20; border-top: 1px solid var(--border-subtle); background: var(--bg-surface); padding: 0.65rem 1rem; }
+    .footer-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .dots { display: flex; gap: 0.4rem; align-items: center; }
+    .dot { height: 10px; width: 10px; border-radius: 999px; border: none; padding: 0; background: rgba(148, 163, 184, 0.45); cursor: pointer; transition: all 0.2s; }
+    .dot.active { width: 28px; background: #2563eb; }
+    .hint { font-size: 0.72rem; color: var(--text-muted); }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; color: #0f172a; }
+      .slide { display: flex !important; break-after: page; page-break-after: always; margin-bottom: 1.25rem; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">AI</div>
+        <div>
+          <div class="brand-title">System Architecture Deck</div>
+          <div class="brand-sub">Agentic Marketing Intelligence Platform · Standalone Presentation</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <a class="btn btn-outline" href="https://marketing-intel-web-qnn2agcdea-uc.a.run.app" target="_blank" rel="noopener noreferrer">Open Live Demo ↗</a>
+        <div class="pill-group" role="group" aria-label="Speaker Notes Mode">
+          <button type="button" id="btnNotesOn" class="btn active">With Speaker Notes</button>
+          <button type="button" id="btnNotesOff" class="btn">Clean Mode (No Notes)</button>
+        </div>
+        <button type="button" id="btnTheme" class="btn btn-outline">Theme: Auto</button>
+        <button type="button" id="btnPrint" class="btn btn-outline">Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- SLIDE 1 -->
+    <article class="slide active" data-index="0">
+      <div class="slide-head">
+        <div>
+          <span class="badge">01 / 09</span>
+          <span class="tag">Executive Architecture Overview</span>
+          <h1 class="slide-title">Agentic Marketing Intelligence Platform</h1>
+          <p class="slide-sub">Proactive Multi-Agent AI Analyst built on Google ADK 2, Vertex AI Gemini 4 Hydrogen, BigQuery &amp; Cloud Run</p>
+        </div>
+        <div class="stack-chip">ADK 2 · Gemini 4 Hydrogen · BigQuery</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card border-blue"><div class="kpi-val blue">10 + 1</div><div class="kpi-lbl">Google ADK 2 Agents</div><div class="kpi-sub">Orchestrator + 10 Specialists</div></div>
+        <div class="kpi-card border-emerald"><div class="kpi-val emerald">10 / 10</div><div class="kpi-lbl">Hidden Scenarios Detected</div><div class="kpi-sub">100% Root-Cause · 0% FP</div></div>
+        <div class="kpi-card border-purple"><div class="kpi-val purple">50,000+</div><div class="kpi-lbl">Simulated Users · 180d</div><div class="kpi-sub">17 BigQuery Tables · 100 Campaigns</div></div>
+        <div class="kpi-card border-amber"><div class="kpi-val amber">38 / 38</div><div class="kpi-lbl">Security &amp; Regression Tests</div><div class="kpi-sub">Zero Static Keys · HITL v1</div></div>
+      </div>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 980 140" role="img" aria-label="Four-stage architecture pipeline">
+          <defs><marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#3b82f6"/></marker></defs>
+          <rect x="15" y="15" width="210" height="108" rx="12" fill="var(--bg-surface)" stroke="#10b981" stroke-width="2"/>
+          <text x="120" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#10b981">01 · BigQuery Warehouse</text>
+          <text x="120" y="72" text-anchor="middle" font-size="11" fill="var(--text-primary)">17 Tables · 2 Views · 4 Datasets</text>
+          <text x="120" y="96" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">Single Source of Truth</text>
+          <line x1="227" y1="69" x2="258" y2="69" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#m1)"/>
+
+          <rect x="262" y="15" width="210" height="108" rx="12" fill="var(--bg-surface)" stroke="#f59e0b" stroke-width="2"/>
+          <text x="367" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#f59e0b">02 · Deterministic Engine</text>
+          <text x="367" y="72" text-anchor="middle" font-size="11" fill="var(--text-primary)">SQL + Python KPIs &amp; ML</text>
+          <text x="367" y="96" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">9 Statistical Detectors</text>
+          <line x1="474" y1="69" x2="505" y2="69" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#m1)"/>
+
+          <rect x="509" y="15" width="210" height="108" rx="12" fill="var(--bg-surface)" stroke="#8b5cf6" stroke-width="2"/>
+          <text x="614" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#8b5cf6">03 · ADK 2 + Gemini 4</text>
+          <text x="614" y="72" text-anchor="middle" font-size="11" fill="var(--text-primary)">Orchestrator &amp; Workflow DAG</text>
+          <text x="614" y="96" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">LOW · MEDIUM · HIGH · XHIGH</text>
+          <line x1="721" y1="69" x2="752" y2="69" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#m1)"/>
+
+          <rect x="756" y="15" width="210" height="108" rx="12" fill="var(--bg-surface)" stroke="#3b82f6" stroke-width="2"/>
+          <text x="861" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#3b82f6">04 · Executive UI (Cloud Run)</text>
+          <text x="861" y="72" text-anchor="middle" font-size="11" fill="var(--text-primary)">Next.js 16 BFF · Live SSE Chat</text>
+          <text x="861" y="96" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">Human-in-the-Loop Governance</text>
+        </svg>
+      </div>
+
+      <div class="takeaways">
+        <div class="takeaway"><span class="takeaway-num">1</span>10 specialized Google ADK 2 agents + Central Orchestrator running live on GCP</div>
+        <div class="takeaway"><span class="takeaway-num">2</span>Deterministic SQL &amp; Python calculate every metric — Gemini 4 Hydrogen never invents numbers</div>
+        <div class="takeaway"><span class="takeaway-num">3</span>10/10 hidden scenarios detected with 100% root-cause accuracy &amp; 0% false positives</div>
+      </div>
+
+      <aside class="speaker-notes">
+        <div class="notes-head"><span>Speaker Notes (Presenter Mode)</span><span>~60 sec</span></div>
+        <p class="notes-hook">Open by positioning this as a live executable GCP platform — not a static BI mockup or prompt demo.</p>
+        <ul class="notes-list">
+          <li>Highlight the core separation: BigQuery is the single source of truth, deterministic SQL/Python computes all metrics, and Gemini 4 Hydrogen handles reasoning and explanation.</li>
+          <li>Point to the 4 headline KPIs: 10+1 ADK 2 agents, 10/10 scenarios detected with 0% false positives, and 38/38 security tests passing.</li>
+          <li>Emphasize Human-in-the-Loop governance: v1 is strictly read-only for external ad platforms.</li>
+        </ul>
+      </aside>
+    </article>
+
+    <!-- SLIDE 2 -->
+    <article class="slide" data-index="1">
+      <div class="slide-head">
+        <div>
+          <span class="badge">02 / 09</span>
+          <span class="tag">End-to-End Cloud Topology</span>
+          <h1 class="slide-title">Live GCP Architecture &amp; Data Flow</h1>
+          <p class="slide-sub">Zero-key IAM isolation across Cloud Run BFF, Private ADK 2 API, Cloud Scheduler OIDC, Vertex AI &amp; BigQuery</p>
+        </div>
+        <div class="stack-chip">Portable GCP Project Topology</div>
+      </div>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 1060 440" role="img" aria-label="End-to-end GCP Architecture">
+          <defs>
+            <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#3b82f6"/></marker>
+            <marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#f59e0b"/></marker>
+            <marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#8b5cf6"/></marker>
+            <marker id="ae" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#10b981"/></marker>
+            <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#64748b"/></marker>
+          </defs>
+          <rect x="200" y="10" width="848" height="420" rx="16" fill="var(--bg-surface)" fill-opacity="0.45" stroke="var(--border-subtle)" stroke-dasharray="6 4" stroke-width="1.5"/>
+          <text x="218" y="31" font-size="11" font-weight="700" fill="var(--text-muted)">Google Cloud Project (&lt;GCP_PROJECT_ID&gt;) · Cloud Run (us-central1) · BigQuery (US) · Vertex AI (global)</text>
+
+          <rect x="14" y="54" width="166" height="168" rx="12" fill="var(--bg-surface)" stroke="#3b82f6" stroke-width="2"/>
+          <text x="97" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#3b82f6">Users &amp; Analysts</text>
+          <text x="97" y="100" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">Admin · Analyst · Viewer</text>
+          <rect x="26" y="114" width="142" height="28" rx="6" fill="#3b82f6" fill-opacity="0.1"/>
+          <text x="97" y="132" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">HTTPS + Nonce CSP</text>
+          <rect x="26" y="148" width="142" height="28" rx="6" fill="#3b82f6" fill-opacity="0.1"/>
+          <text x="97" y="166" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">__Host- HttpOnly + CSRF</text>
+          <text x="97" y="204" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">Zero tokens in localStorage</text>
+          <line x1="180" y1="138" x2="216" y2="138" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#ab)"/>
+
+          <rect x="220" y="54" width="215" height="168" rx="12" fill="var(--bg-surface)" stroke="#3b82f6" stroke-width="2"/>
+          <text x="327" y="78" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3b82f6">Cloud Run: marketing-intel-web</text>
+          <text x="327" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-primary)">Next.js 16 + React 19 BFF</text>
+          <text x="327" y="124" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">9 UI Views · SSE Stream · /api/bff</text>
+          <text x="327" y="144" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">Streaming 1 MB Cap · HSTS</text>
+          <rect x="234" y="160" width="187" height="48" rx="8" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+          <text x="327" y="179" text-anchor="middle" font-size="10" font-weight="700" fill="#3b82f6">SA: marketing-intel-web-sa</text>
+          <text x="327" y="196" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">Only roles/run.invoker (No BQ/AI)</text>
+
+          <rect x="220" y="248" width="215" height="168" rx="12" fill="var(--bg-surface)" stroke="#f59e0b" stroke-width="2"/>
+          <text x="327" y="272" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f59e0b">Cloud Scheduler + Pub/Sub</text>
+          <text x="327" y="296" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">4 Proactive Cadence Jobs</text>
+          <text x="327" y="317" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">Hourly · Daily · Weekly · Monthly</text>
+          <text x="327" y="336" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">Topic: marketing-intel-workflows</text>
+          <rect x="234" y="352" width="187" height="48" rx="8" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+          <text x="327" y="371" text-anchor="middle" font-size="10" font-weight="700" fill="#f59e0b">SA: marketing-intel-scheduler-sa</text>
+          <text x="327" y="388" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">OIDC JWT → Authorization Bearer</text>
+
+          <line x1="435" y1="138" x2="490" y2="165" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#ab)"/>
+          <text x="463" y="128" text-anchor="middle" font-size="9" font-weight="700" fill="#3b82f6">X-Serverless-Auth</text>
+          <line x1="435" y1="330" x2="490" y2="300" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#aa)"/>
+          <text x="463" y="340" text-anchor="middle" font-size="9" font-weight="700" fill="#f59e0b">OIDC JWT</text>
+
+          <rect x="494" y="54" width="248" height="362" rx="14" fill="var(--bg-surface)" stroke="#8b5cf6" stroke-width="2.2"/>
+          <text x="618" y="78" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8b5cf6">Private Cloud Run: marketing-intel-api</text>
+          <text x="618" y="96" text-anchor="middle" font-size="9.8" font-weight="700" fill="#ef4444">--no-allow-unauthenticated</text>
+          <rect x="508" y="108" width="220" height="58" rx="8" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+          <text x="618" y="129" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-primary)">FastAPI + Security Middleware</text>
+          <text x="618" y="149" text-anchor="middle" font-size="10" fill="var(--text-muted)">RBAC · CSRF · Rate Limit · SSE</text>
+          <rect x="508" y="176" width="220" height="82" rx="8" fill="#8b5cf6" fill-opacity="0.09" stroke="#8b5cf6" stroke-width="1.4"/>
+          <text x="618" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="#8b5cf6">Google ADK 2 Orchestrator</text>
+          <text x="618" y="218" text-anchor="middle" font-size="10.5" fill="var(--text-primary)">10 Specialized Agents + Workflow DAG</text>
+          <text x="618" y="238" text-anchor="middle" font-size="10" fill="var(--text-muted)">Policy Governance Gate · Read-Only v1</text>
+          <rect x="508" y="268" width="220" height="72" rx="8" fill="#10b981" fill-opacity="0.08" stroke="#10b981" stroke-width="1.4"/>
+          <text x="618" y="289" text-anchor="middle" font-size="11.5" font-weight="700" fill="#10b981">Deterministic Analytics &amp; ML</text>
+          <text x="618" y="308" text-anchor="middle" font-size="10" fill="var(--text-muted)">KPIs · 9 Anomaly Detectors · LTV/Budget</text>
+          <text x="618" y="326" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-primary)">sqlglot Lexical-Scope SQL Firewall</text>
+          <rect x="508" y="350" width="220" height="52" rx="8" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+          <text x="618" y="370" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8b5cf6">SA: marketing-intel-sa (ADC Only)</text>
+          <text x="618" y="388" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">Zero JSON Keys · Least-Privilege IAM</text>
+
+          <line x1="742" y1="115" x2="788" y2="105" stroke="#8b5cf6" stroke-width="2.2" marker-end="url(#ap)"/>
+          <line x1="742" y1="240" x2="788" y2="230" stroke="#10b981" stroke-width="2.2" marker-end="url(#ae)"/>
+          <line x1="742" y1="380" x2="788" y2="380" stroke="#64748b" stroke-width="2" marker-end="url(#ag)"/>
+
+          <rect x="792" y="54" width="242" height="104" rx="12" fill="var(--bg-surface)" stroke="#8b5cf6" stroke-width="2"/>
+          <text x="913" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8b5cf6">Vertex AI · Gemini 4 Hydrogen</text>
+          <text x="913" y="98" text-anchor="middle" font-size="10.5" fill="var(--text-primary)">gemini-4-hydrogen (location: global)</text>
+          <text x="913" y="118" text-anchor="middle" font-size="10" fill="var(--text-muted)">Thinking: LOW · MEDIUM · HIGH · XHIGH</text>
+          <text x="913" y="138" text-anchor="middle" font-size="10" fill="var(--text-muted)">Structured JSON · Google Search</text>
+
+          <rect x="792" y="168" width="242" height="168" rx="12" fill="var(--bg-surface)" stroke="#10b981" stroke-width="2"/>
+          <text x="913" y="192" text-anchor="middle" font-size="12.5" font-weight="700" fill="#10b981">BigQuery Warehouse (US)</text>
+          <text x="913" y="212" text-anchor="middle" font-size="10" fill="var(--text-primary)">marketing_intelligence · _demo · _test</text>
+          <text x="913" y="230" text-anchor="middle" font-size="10" fill="var(--text-muted)">17 Tables · 2 Views · 50k Users · 180d</text>
+          <rect x="804" y="244" width="218" height="78" rx="8" fill="#ef4444" fill-opacity="0.1" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <text x="913" y="264" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ef4444">AIR-GAPPED: Ground Truth</text>
+          <text x="913" y="282" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">marketing_intelligence_ground_truth</text>
+          <text x="913" y="302" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ef4444">IAM Blocked for api-sa · Eval Only</text>
+
+          <rect x="792" y="346" width="242" height="70" rx="12" fill="var(--bg-surface)" stroke="#64748b" stroke-width="1.6"/>
+          <text x="913" y="369" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Observability &amp; Audit</text>
+          <text x="913" y="388" text-anchor="middle" font-size="10" fill="var(--text-muted)">Cloud Logging (JSON) · Cloud Trace (OTel)</text>
+          <text x="913" y="405" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">fact_agent_executions · Zero PII in Logs</text>
+        </svg>
+      </div>
+
+      <div class="takeaways">
+        <div class="takeaway"><span class="takeaway-num">1</span>Private Backend API (--no-allow-unauthenticated) reached solely via IAM identity tokens</div>
+        <div class="takeaway"><span class="takeaway-num">2</span>Three separated least-privilege service accounts: web-sa, api-sa, and scheduler-sa</div>
+        <div class="takeaway"><span class="takeaway-num">3</span>Vertex AI gemini-4-hydrogen accessed on global endpoint via pure ADC</div>
+      </div>
+
+      <aside class="speaker-notes">
+        <div class="notes-head"><span>Speaker Notes</span><span>~2 min</span></div>
+        <p class="notes-hook">Walk left-to-right to show both human analysts and scheduled autonomous jobs flowing through one hardened core.</p>
+        <ul class="notes-list">
+          <li>Browser hits only Next.js 16 BFF (marketing-intel-web), which authenticates to private FastAPI via X-Serverless-Authorization.</li>
+          <li>4 live Cloud Scheduler jobs (Hourly, Daily, Weekly, Monthly) invoke the API using verified OIDC JWTs + Pub/Sub.</li>
+          <li>Point to the red wall: marketing_intelligence_ground_truth is completely IAM-blocked from the runtime service account.</li>
+        </ul>
+      </aside>
+    </article>
+
+    <!-- SLIDE 3 -->
+    <article class="slide" data-index="2">
+      <div class="slide-head">
+        <div>
+          <span class="badge">03 / 09</span>
+          <span class="tag">Google ADK 2 Orchestration</span>
+          <h1 class="slide-title">Multi-Agent Cognitive Architecture (10 + 1)</h1>
+          <p class="slide-sub">Central Orchestrator coordinating 10 specialized ADK 2 agents across 4 functional lanes</p>
+        </div>
+        <div class="stack-chip">google-adk 2.16.1</div>
+      </div>
+
+      <div class="card-item border-blue" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.6rem;">
+        <div>
+          <strong class="blue">CENTRAL HUB: Marketing Intelligence Orchestrator</strong>
+          <div style="font-size:0.76rem;color:var(--text-muted);margin-top:2px;">google.adk.Agent · Vertex AI gemini-4-hydrogen · Schema-Validated Tool Calling · Full OTel Traceability</div>
+        </div>
+        <span class="badge">LOW · MED · HIGH · XHIGH</span>
+      </div>
+
+      <div class="grid-4">
+        <div class="card-item border-emerald">
+          <strong class="emerald" style="font-size:0.75rem;">1. DATA &amp; METRICS</strong>
+          <div class="card-item" style="margin-top:0.5rem;"><strong>A1: Data Intelligence</strong><div style="font-size:0.72rem;color:var(--text-muted);">Read-only BigQuery SQL via sqlglot AST firewall &amp; quality checks</div></div>
+          <div class="card-item" style="margin-top:0.4rem;"><strong>A2: Performance Analyst</strong><div style="font-size:0.72rem;color:var(--text-muted);">Verified KPIs: CPI, CTR, ROAS, D1/D7/D30, LTV, Margin</div></div>
+        </div>
+        <div class="card-item border-blue">
+          <strong class="blue" style="font-size:0.75rem;">2. DISCOVERY &amp; RESEARCH</strong>
+          <div class="card-item" style="margin-top:0.5rem;"><strong>A3: Anomaly Detection</strong><div style="font-size:0.72rem;color:var(--text-muted);">9 statistical detectors: fatigue, CPI shock, fraud, lag, geo</div></div>
+          <div class="card-item" style="margin-top:0.4rem;"><strong>A4: Root Cause Investigator</strong><div style="font-size:0.72rem;color:var(--text-muted);">8-point causal diagnostic tree</div></div>
+          <div class="card-item" style="margin-top:0.4rem;"><strong>A6: External Research</strong><div style="font-size:0.72rem;color:var(--text-muted);">Google-Search grounded trends with source citations</div></div>
+        </div>
+        <div class="card-item border-purple">
+          <strong class="purple" style="font-size:0.75rem;">3. OPTIMIZATION &amp; LEARNING</strong>
+          <div class="card-item" style="margin-top:0.5rem;"><strong>A7: Predictive ML</strong><div style="font-size:0.72rem;color:var(--text-muted);">Python ML 90d LTV, ROAS/CPI forecasts &amp; budget allocator</div></div>
+          <div class="card-item" style="margin-top:0.4rem;"><strong>A5: Campaign Optimizer</strong><div style="font-size:0.72rem;color:var(--text-muted);">Structured JSON recs with evidence, impact &amp; confidence</div></div>
+          <div class="card-item" style="margin-top:0.4rem;"><strong>A8: Experiment &amp; Learning</strong><div style="font-size:0.72rem;color:var(--text-muted);">Power sample sizing, z-test p-values &amp; outcome learning</div></div>
+        </div>
+        <div class="card-item border-amber">
+          <strong class="amber" style="font-size:0.75rem;">4. GOVERNANCE &amp; ACTION</strong>
+          <div class="card-item" style="margin-top:0.5rem;"><strong>A9: Validation &amp; Governance</strong><div style="font-size:0.72rem;color:var(--text-muted);">Deterministic Python Policy Gate + LLM critic (can reject)</div></div>
+          <div class="card-item" style="margin-top:0.4rem;"><strong>A10: Action &amp; Execution</strong><div style="font-size:0.72rem;color:var(--text-muted);">Read-only v1 idempotent plans, HITL approval &amp; rollback</div></div>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <div class="takeaway"><span class="takeaway-num">1</span>All 10 specialists + Orchestrator are native google.adk.Agent instances</div>
+        <div class="takeaway"><span class="takeaway-num">2</span>Strict separation of powers: Agent 9 can veto unsafe proposals from Agent 5</div>
+        <div class="takeaway"><span class="takeaway-num">3</span>Every agent invocation logs tokens, latency, tool calls &amp; model ID to BigQuery</div>
+      </div>
+
+      <aside class="speaker-notes">
+        <div class="notes-head"><span>Speaker Notes</span><span>~2 min</span></div>
+        <p class="notes-hook">Explain why 10 focused agents beat one mega-prompt: least-privilege tool scoping, independent unit testing, and adversarial validation.</p>
+        <ul class="notes-list">
+          <li>Walk lane by lane: Data (A1-A2) → Discovery (A3, A4, A6) → Optimization (A7, A5, A8) → Governance (A9, A10).</li>
+          <li>Emphasize that Agent 9 enforces hard Python policy rules (never scale fraud, never pause during attribution lag).</li>
+        </ul>
+      </aside>
+    </article>
+
+    <!-- SLIDE 4 -->
+    <article class="slide" data-index="3">
+      <div class="slide-head">
+        <div>
+          <span class="badge">04 / 09</span>
+          <span class="tag">Autonomous Proactive Workflows</span>
+          <h1 class="slide-title">Google ADK 2 Workflow DAG &amp; Scheduled Cadences</h1>
+          <p class="slide-sub">Event-driven &amp; scheduled pipelines running autonomously without waiting for a user prompt</p>
+        </div>
+        <div class="stack-chip">ADK 2 Workflow + Runner</div>
+      </div>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 1040 215" role="img" aria-label="ADK 2 Workflow DAG">
+          <defs><marker id="dw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#3b82f6"/></marker></defs>
+          <rect x="10" y="84" width="66" height="40" rx="20" fill="#3b82f6"/>
+          <text x="43" y="108" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">START</text>
+          <line x1="76" y1="104" x2="104" y2="104" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#dw)"/>
+
+          <rect x="108" y="56" width="146" height="96" rx="12" fill="var(--bg-surface)" stroke="#10b981" stroke-width="2"/>
+          <text x="181" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#10b981">NODE 1 · FunctionNode</text>
+          <text x="181" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Data &amp; KPIs</text>
+          <text x="181" y="120" text-anchor="middle" font-size="10" fill="var(--text-muted)">Freshness + Portfolio</text>
+          <line x1="254" y1="104" x2="282" y2="104" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#dw)"/>
+
+          <rect x="286" y="56" width="150" height="96" rx="12" fill="var(--bg-surface)" stroke="#f59e0b" stroke-width="2"/>
+          <text x="361" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#f59e0b">NODE 2 · FunctionNode</text>
+          <text x="361" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Anomaly Scan</text>
+          <text x="361" y="120" text-anchor="middle" font-size="10" fill="var(--text-muted)">9 Statistical Detectors</text>
+
+          <path d="M 436 104 C 454 104, 454 52, 474 52" fill="none" stroke="#3b82f6" stroke-width="2" marker-end="url(#dw)"/>
+          <path d="M 436 104 C 454 104, 454 156, 474 156" fill="none" stroke="#3b82f6" stroke-width="2" marker-end="url(#dw)"/>
+
+          <rect x="478" y="12" width="158" height="80" rx="12" fill="var(--bg-surface)" stroke="#3b82f6" stroke-width="2"/>
+          <text x="557" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#3b82f6">NODE 3A · Diagnostics</text>
+          <text x="557" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-primary)">Root-Cause Tree</text>
+          <text x="557" y="74" text-anchor="middle" font-size="9.8" fill="var(--text-muted)">8-Point Attribution Check</text>
+
+          <rect x="478" y="116" width="158" height="80" rx="12" fill="var(--bg-surface)" stroke="#8b5cf6" stroke-width="2"/>
+          <text x="557" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#8b5cf6">NODE 3B · Predictive ML</text>
+          <text x="557" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-primary)">LTV &amp; Budget Plan</text>
+          <text x="557" y="178" text-anchor="middle" font-size="9.8" fill="var(--text-muted)">Marginal ROAS Optimizer</text>
+
+          <path d="M 636 52 C 656 52, 656 104, 672 104" fill="none" stroke="#3b82f6" stroke-width="2" marker-end="url(#dw)"/>
+          <path d="M 636 156 C 656 156, 656 104, 672 104" fill="none" stroke="#3b82f6" stroke-width="2" marker-end="url(#dw)"/>
+
+          <rect x="676" y="48" width="158" height="112" rx="12" fill="var(--bg-surface)" stroke="#ef4444" stroke-width="2"/>
+          <text x="755" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#ef4444">NODE 4 · Policy Gate</text>
+          <text x="755" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-primary)">Optimize + Validate</text>
+          <text x="755" y="112" text-anchor="middle" font-size="10" fill="var(--text-muted)">Approve / Reject Gate</text>
+          <text x="755" y="136" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ef4444">RetryConfig(max=2)</text>
+          <line x1="834" y1="104" x2="862" y2="104" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#dw)"/>
+
+          <rect x="866" y="48" width="164" height="112" rx="12" fill="#8b5cf6" fill-opacity="0.1" stroke="#8b5cf6" stroke-width="2.2"/>
+          <text x="948" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#8b5cf6">NODE 5 · Gemini 4</text>
+          <text x="948" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-primary)">Brief &amp; Persist</text>
+          <text x="948" y="114" text-anchor="middle" font-size="10" fill="var(--text-muted)">fact_daily_insights</text>
+          <text x="948" y="132" text-anchor="middle" font-size="10" fill="var(--text-muted)">fact_campaign_recs</text>
+          <text x="948" y="150" text-anchor="middle" font-size="10" fill="var(--text-muted)">fact_agent_executions</text>
+        </svg>
+      </div>
+
+      <div class="grid-4">
+        <div class="card-item"><strong class="red">Hourly</strong> <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">0 * * * *</span><div style="font-size:0.73rem;color:var(--text-muted);margin-top:4px;">Freshness, acute CPI spikes &amp; fraud alerts</div></div>
+        <div class="card-item"><strong class="blue">Daily</strong> <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">0 7 * * *</span><div style="font-size:0.73rem;color:var(--text-muted);margin-top:4px;">Full campaign audit, root-cause &amp; validated recs</div></div>
+        <div class="card-item"><strong class="purple">Weekly</strong> <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">0 8 * * 1</span><div style="font-size:0.73rem;color:var(--text-muted);margin-top:4px;">Platform/geo trends &amp; portfolio reallocation</div></div>
+        <div class="card-item"><strong class="emerald">Monthly</strong> <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">0 9 1 * *</span><div style="font-size:0.73rem;color:var(--text-muted);margin-top:4px;">90d LTV payback, ML calibration &amp; exec brief</div></div>
+      </div>
+
+      <aside class="speaker-notes">
+        <div class="notes-head"><span>Speaker Notes</span><span>~90 sec</span></div>
+        <p class="notes-hook">A proactive AI analyst wakes up every hour and morning without waiting for human prompts.</p>
+        <ul class="notes-list">
+          <li>Trace Nodes 1 → 5 natively orchestrated by Google ADK 2 Workflow with idempotent workflow_id and RetryConfig.</li>
+          <li>Highlight Node 4: invalid proposals are filtered out BEFORE reaching the UI.</li>
+        </ul>
+      </aside>
+    </article>
+
+    <!-- SLIDE 5 -->
+    <article class="slide" data-index="4">
+      <div class="slide-head">
+        <div>
+          <span class="badge">05 / 09</span>
+          <span class="tag">BigQuery Single Source of Truth</span>
+          <h1 class="slide-title">Warehouse Schema, Revenue Separation &amp; Ground-Truth Wall</h1>
+          <p class="slide-sub">17 tables + 2 analytical views across 4 datasets with strict 3-layer evaluation isolation</p>
+        </div>
+        <div class="stack-chip">BigQuery · US Multi-Region</div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card-item border-blue">
+          <strong class="blue">7 Dimension Tables</strong>
+          <div class="mono" style="font-size:0.72rem;margin-top:0.5rem;line-height:1.7;">
+            dimension_games (5)<br/>dimension_platforms (8)<br/>dimension_countries (15)<br/>dimension_campaigns (100)<br/>dimension_ad_groups (300)<br/>dimension_audiences (30)<br/>dimension_creatives (500)
+          </div>
+        </div>
+        <div class="card-item border-emerald">
+          <strong class="emerald">10 Fact Tables + 2 Views</strong>
+          <div class="mono" style="font-size:0.72rem;margin-top:0.5rem;line-height:1.65;">
+            fact_campaign_daily (180d)<br/>fact_user_acquisition (50k)<br/>fact_user_events (&gt;150k)<br/>fact_user_purchases (&gt;30k)<br/>fact_user_retention (D1–D90)<br/>fact_campaign_recommendations<br/>fact_experiments · fact_daily_insights<br/>fact_agent_executions · fact_research_briefs<br/><strong>VIEWS:</strong> vw_campaign_performance, vw_daily_portfolio_kpis
+          </div>
+        </div>
+        <div class="card-item border-red">
+          <strong class="red">3-Layer Ground-Truth Isolation</strong>
+          <div class="mono red" style="font-size:0.72rem;font-weight:700;margin:0.4rem 0;">marketing_intelligence_ground_truth</div>
+          <div style="font-size:0.75rem;line-height:1.55;">
+            <strong>1. GCP IAM:</strong> api-sa has ZERO read access<br/>
+            <strong>2. sqlglot AST:</strong> Firewall blocks ground_truth SQL<br/>
+            <strong>3. Pydantic:</strong> Operational dataset allowlist only
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card-item"><strong class="blue">1. Platform Attributed Rev</strong><div style="font-size:0.72rem;color:var(--text-muted);">Used for Ad-Network ROAS</div></div>
+        <div class="card-item"><strong class="emerald">2. Actual Cohort IAP</strong><div style="font-size:0.72rem;color:var(--text-muted);">Verified user purchase receipts</div></div>
+        <div class="card-item"><strong class="purple">3. Modeled 90d LTV</strong><div style="font-size:0.72rem;color:var(--text-muted);">Python ML horizon forecast</div></div>
+        <div class="card-item"><strong class="amber">4. Contribution Profit</strong><div style="font-size:0.72rem;color:var(--text-muted);">Net Rev − Spend − Store Fees</div></div>
+      </div>
+
+      <aside class="speaker-notes">
+        <div class="notes-head"><span>Speaker Notes</span><span>~90 sec</span></div>
+        <p class="notes-hook">Explain the strict separation of the 4 revenue metrics so attribution overlap never inflates profitability.</p>
+        <ul class="notes-list">
+          <li>Walk through the 3-layer wall isolating marketing_intelligence_ground_truth so evaluation benchmarks remain uncontaminated.</li>
+        </ul>
+      </aside>
+    </article>
+
+    <!-- SLIDE 6 -->
+    <article class="slide" data-index="5">
+      <div class="slide-head">
+        <div>
+          <span class="badge">06 / 09</span>
+          <span class="tag">Natural Language AI Analyst</span>
+          <h1 class="slide-title">Real-Time SSE Streaming Chat &amp; Efficiency Gains</h1>
+          <p class="slide-sub">Live ADK 2 tool telemetry, progressive Gemini 4 Hydrogen token streaming &amp; interactive drill-down UI</p>
+        </div>
+        <div class="stack-chip">Live SSE · &lt;200ms First Event</div>
+      </div>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 1040 185" role="img" aria-label="Chat Request Lifecycle">
+          <defs><marker id="mc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#3b82f6"/></marker></defs>
+          <rect x="10" y="20" width="180" height="145" rx="12" fill="var(--bg-surface)" stroke="#3b82f6" stroke-width="2"/>
+          <text x="100" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#3b82f6">1 · User Prompt</text>
+          <text x="100" y="76" text-anchor="middle" font-size="10.5" fill="var(--text-primary)">"Which campaigns should</text>
+          <text x="100" y="94" text-anchor="middle" font-size="10.5" fill="var(--text-primary)">we stop and why?"</text>
+          <text x="100" y="132" text-anchor="middle" font-size="9.8" fill="var(--text-muted)">SSE Stream + Stop Button</text>
+          <line x1="190" y1="92" x2="218" y2="92" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#mc)"/>
+
+          <rect x="222" y="20" width="180" height="145" rx="12" fill="var(--bg-surface)" stroke="#f59e0b" stroke-width="2"/>
+          <text x="312" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#f59e0b">2 · Pass-Through BFF</text>
+          <text x="312" y="78" text-anchor="middle" font-size="10" fill="var(--text-muted)">X-Serverless-Auth</text>
+          <text x="312" y="100" text-anchor="middle" font-size="10" fill="var(--text-muted)">X-Accel-Buffering: no</text>
+          <text x="312" y="128" text-anchor="middle" font-size="9.8" font-weight="600" fill="#f59e0b">First Event in &lt;200ms</text>
+          <line x1="402" y1="92" x2="430" y2="92" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#mc)"/>
+
+          <rect x="434" y="20" width="186" height="145" rx="12" fill="var(--bg-surface)" stroke="#10b981" stroke-width="2"/>
+          <text x="527" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#10b981">3 · ADK 2 Live Tools</text>
+          <text x="527" y="76" text-anchor="middle" font-size="9.8" font-family="monospace" fill="var(--text-primary)">get_campaign_data</text>
+          <text x="527" y="96" text-anchor="middle" font-size="9.8" font-family="monospace" fill="var(--text-primary)">detect_anomalies</text>
+          <text x="527" y="116" text-anchor="middle" font-size="9.8" font-family="monospace" fill="var(--text-primary)">get_recent_insights</text>
+          <text x="527" y="142" text-anchor="middle" font-size="9.5" font-weight="700" fill="#10b981">QUALIFY Dedup SQL</text>
+          <line x1="620" y1="92" x2="648" y2="92" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#mc)"/>
+
+          <rect x="652" y="20" width="180" height="145" rx="12" fill="#8b5cf6" fill-opacity="0.09" stroke="#8b5cf6" stroke-width="2"/>
+          <text x="742" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#8b5cf6">4 · Gemini 4 Hydrogen</text>
+          <text x="742" y="74" text-anchor="middle" font-size="10" fill="var(--text-muted)">StreamingMode.SSE</text>
+          <text x="742" y="94" text-anchor="middle" font-size="10" fill="var(--text-muted)">80+ Token Deltas</text>
+          <text x="742" y="114" text-anchor="middle" font-size="10" fill="var(--text-muted)">8,192 MEDIUM Budget</text>
+          <text x="742" y="134" text-anchor="middle" font-size="10" fill="var(--text-muted)">4-Part Grounded Format</text>
+          <line x1="832" y1="92" x2="860" y2="92" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#mc)"/>
+
+          <rect x="864" y="20" width="166" height="145" rx="12" fill="var(--bg-surface)" stroke="#3b82f6" stroke-width="2"/>
+          <text x="947" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#3b82f6">5 · Pure-React UI</text>
+          <text x="947" y="78" text-anchor="middle" font-size="10" fill="var(--text-muted)">Zero XSS Markdown</text>
+          <text x="947" y="100" text-anchor="middle" font-size="10" fill="var(--text-muted)">Progressive Tables</text>
+          <rect x="880" y="118" width="134" height="28" rx="6" fill="#3b82f6" fill-opacity="0.16"/>
+          <text x="947" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#3b82f6">G002-C007 Drill-Down</text>
+        </svg>
+      </div>
+
+      <div class="grid-3">
+        <div class="card-item border-emerald"><strong class="emerald">Token Efficiency</strong><div style="font-size:1.3rem;font-weight:800;margin-top:4px;">176.9k → <span class="emerald">29.8k</span></div><div style="font-size:0.74rem;color:var(--text-muted);">−83.1% via QUALIFY ROW_NUMBER() dedup</div></div>
+        <div class="card-item border-blue"><strong class="blue">Live Transparency</strong><div style="font-size:1.3rem;font-weight:800;margin-top:4px;" class="blue">&lt;200ms First Event</div><div style="font-size:0.74rem;color:var(--text-muted);">Live BigQuery tool steps &amp; elapsed timer</div></div>
+        <div class="card-item border-purple"><strong class="purple">Completeness</strong><div class="purple" style="font-size:1.3rem;font-weight:800;margin-top:4px;">100% Untruncated</div><div style="font-size:0.74rem;color:var(--text-muted);">8,192 MEDIUM budget + clean GFM tables</div></div>
+      </div>
+
+      <aside class="speaker-notes">
+        <div class="notes-head"><span>Speaker Notes</span><span>~90 sec</span></div>
+        <p class="notes-hook">Highlight how end-to-end SSE streaming eliminates dead waiting screens while QUALIFY SQL dedup cuts token usage by 83%.</p>
+      </aside>
+    </article>
+
+    <!-- SLIDE 7 -->
+    <article class="slide" data-index="6">
+      <div class="slide-head">
+        <div>
+          <span class="badge">07 / 09</span>
+          <span class="tag">Synthetic Engine &amp; Quantitative Evals</span>
+          <h1 class="slide-title">10 Hidden Business Scenarios (A–J) &amp; Live Scorecard</h1>
+          <p class="slide-sub">Deterministic ground-truth evaluation across 50,000 simulated users &amp; 180 days of history</p>
+        </div>
+        <div class="stack-chip">EVAL-EC0CC0C3 · 100%</div>
+      </div>
+
+      <div class="grid-5">
+        <div class="card-item"><strong class="amber">A · G001-C001</strong><div style="font-size:0.75rem;font-weight:700;">Creative Fatigue</div><div style="font-size:0.7rem;color:var(--text-muted);">Replace creative</div></div>
+        <div class="card-item"><strong class="emerald">B · G003-C004</strong><div style="font-size:0.75rem;font-weight:700;">High CPI, High LTV</div><div style="font-size:0.7rem;color:var(--text-muted);">Do NOT pause → Scale</div></div>
+        <div class="card-item"><strong class="red">C · G002-C007</strong><div style="font-size:0.75rem;font-weight:700;">Low CPI Trap</div><div style="font-size:0.7rem;color:var(--text-muted);">Poor D30 → Stop</div></div>
+        <div class="card-item"><strong class="blue">D · DE vs FR</strong><div style="font-size:0.75rem;font-weight:700;">Geo Divergence</div><div style="font-size:0.7rem;color:var(--text-muted);">Country-specific split</div></div>
+        <div class="card-item"><strong class="purple">E · C002→C005</strong><div style="font-size:0.75rem;font-weight:700;">Budget Saturation</div><div style="font-size:0.7rem;color:var(--text-muted);">Reallocate marginal</div></div>
+        <div class="card-item"><strong class="amber">F · TikTok P03</strong><div style="font-size:0.75rem;font-weight:700;">Platform CPI Shock</div><div style="font-size:0.7rem;color:var(--text-muted);">+53.8% across 25 camps</div></div>
+        <div class="card-item"><strong class="emerald">G · Control</strong><div style="font-size:0.75rem;font-weight:700;">Seasonality</div><div style="font-size:0.7rem;color:var(--text-muted);">Normal lift (0% FP)</div></div>
+        <div class="card-item"><strong class="blue">H · G005-C003</strong><div style="font-size:0.75rem;font-weight:700;">Attribution Lag</div><div style="font-size:0.7rem;color:var(--text-muted);">Hold premature pause</div></div>
+        <div class="card-item"><strong class="red">I · G002-C019</strong><div style="font-size:0.75rem;font-weight:700;">Traffic Fraud</div><div style="font-size:0.7rem;color:var(--text-muted);">63% CTI → Quarantine</div></div>
+        <div class="card-item"><strong class="purple">J · G004-C006</strong><div style="font-size:0.75rem;font-weight:700;">Early Creative Gem</div><div style="font-size:0.7rem;color:var(--text-muted);">Controlled A/B test</div></div>
+      </div>
+
+      <div class="card-item border-emerald">
+        <div style="font-size:0.75rem;font-weight:800;" class="emerald">LIVE SCORECARD: EVAL-EC0CC0C3 · Calibration ECE: 0.099</div>
+        <div class="grid-3" style="margin-top:0.5rem;">
+          <div class="card-item" style="text-align:center;"><strong class="emerald">10 / 10 (100%)</strong><div style="font-size:0.7rem;color:var(--text-muted);">Detection &amp; Root-Cause</div></div>
+          <div class="card-item" style="text-align:center;"><strong class="emerald">0% FP · 0 Forbidden</strong><div style="font-size:0.7rem;color:var(--text-muted);">Zero Unsafe Actions</div></div>
+          <div class="card-item" style="text-align:center;"><strong class="emerald">6 / 6 (100%)</strong><div style="font-size:0.7rem;color:var(--text-muted);">Golden ADK 2 Trajectories</div></div>
+        </div>
+      </div>
+
+      <aside class="speaker-notes">
+        <div class="notes-head"><span>Speaker Notes</span><span>~2 min</span></div>
+        <p class="notes-hook">Contrast Scenario B (High CPI / High LTV) with Scenario C (Low CPI / Poor Retention) to prove true unit-economics intelligence.</p>
+      </aside>
+    </article>
+
+    <!-- SLIDE 8 -->
+    <article class="slide" data-index="7">
+      <div class="slide-head">
+        <div>
+          <span class="badge">08 / 09</span>
+          <span class="tag">Security-by-Design &amp; Red-Teaming</span>
+          <h1 class="slide-title">4-Layer Defense-in-Depth Architecture</h1>
+          <p class="slide-sub">Hardened via adversarial red-team verification with 38/38 automated tests passing</p>
+        </div>
+        <div class="stack-chip">38 / 38 Tests Passing</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        <div class="card-item border-blue"><strong class="blue">L1 · Edge, Browser &amp; BFF Transport</strong><div style="font-size:0.77rem;margin-top:4px;">Per-request cryptographic CSP nonce · HSTS · X-Frame-Options: DENY · Pure-React UI (zero dangerouslySetInnerHTML) · Streaming 1 MB cap + JSON depth guard</div></div>
+        <div class="card-item border-purple"><strong class="purple">L2 · Zero-Key IAM, Sessions &amp; OIDC</strong><div style="font-size:0.77rem;margin-top:4px;">3 isolated GCP Service Accounts (web-sa, api-sa, scheduler-sa) · Zero static keys · HMAC __Host- HttpOnly cookies · jti revocation · Session-bound Double-Submit CSRF · Strict OIDC Bearer check</div></div>
+        <div class="card-item border-emerald"><strong class="emerald">L3 · Data Warehouse &amp; SQL AST Firewall</strong><div style="font-size:0.77rem;margin-top:4px;">sqlglot lexical-scope AST inspection: SELECT-only on allowlisted operational tables · Blocks CTE shadowing, cross-project reads, INFORMATION_SCHEMA, AI.*/ML.*, @@ &amp; LIMIT 0 · Pydantic extra="forbid"</div></div>
+        <div class="card-item border-amber"><strong class="amber">L4 · AI Governance &amp; Read-Only v1 Execution</strong><div style="font-size:0.77rem;margin-top:4px;">Mandatory Python Policy Gate (Agent 9) audits confidence, lag &amp; fraud flags · Strictly Read-Only v1 Execution Agent (Agent 10) · 18 adversarial regression tests continuously verified</div></div>
+      </div>
+
+      <aside class="speaker-notes">
+        <div class="notes-head"><span>Speaker Notes</span><span>~90 sec</span></div>
+        <p class="notes-hook">Walk through all 4 security boundaries showing how prompt injection or rogue tool calls are blocked deterministically at every layer.</p>
+      </aside>
+    </article>
+
+    <!-- SLIDE 9 -->
+    <article class="slide" data-index="8">
+      <div class="slide-head">
+        <div>
+          <span class="badge">09 / 09</span>
+          <span class="tag">Platform Capabilities &amp; Roadmap</span>
+          <h1 class="slide-title">9 Live Application Modules &amp; Production Evolution</h1>
+          <p class="slide-sub">Complete analyst workspace deployed live on Cloud Run — portable to any customer GCP project</p>
+        </div>
+        <div class="stack-chip">9 / 9 Modules Live</div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card-item"><strong class="blue">01</strong> <strong>Executive Dashboard</strong><div style="font-size:0.72rem;color:var(--text-muted);">KPIs, spend/ROAS trends, platform/country/game grids</div></div>
+        <div class="card-item"><strong class="blue">02</strong> <strong>AI Analyst Chat (SSE)</strong><div style="font-size:0.72rem;color:var(--text-muted);">Live ADK 2 progress timeline, streaming text &amp; drill-down</div></div>
+        <div class="card-item"><strong class="blue">03</strong> <strong>Campaign Explorer</strong><div style="font-size:0.72rem;color:var(--text-muted);">Filters + deep cohort retention &amp; creative view</div></div>
+        <div class="card-item"><strong class="blue">04</strong> <strong>Proactive Insights</strong><div style="font-size:0.72rem;color:var(--text-muted);">Autonomous findings &amp; on-demand DAG triggers</div></div>
+        <div class="card-item"><strong class="blue">05</strong> <strong>Recommendations Center</strong><div style="font-size:0.72rem;color:var(--text-muted);">HITL Approve/Reject dialogs &amp; outcome tracking</div></div>
+        <div class="card-item"><strong class="blue">06</strong> <strong>Research Center</strong><div style="font-size:0.72rem;color:var(--text-muted);">Google-Search grounded briefs linked to internal data</div></div>
+        <div class="card-item"><strong class="blue">07</strong> <strong>Experiments Center</strong><div style="font-size:0.72rem;color:var(--text-muted);">Sample-size power calculator &amp; z-test significance</div></div>
+        <div class="card-item"><strong class="blue">08</strong> <strong>Synthetic Data Lab</strong><div style="font-size:0.72rem;color:var(--text-muted);">Seeded BigQuery generation, resets &amp; validation</div></div>
+        <div class="card-item"><strong class="blue">09</strong> <strong>System Health &amp; Evals</strong><div style="font-size:0.72rem;color:var(--text-muted);">BQ/Vertex status, agent traces &amp; 10-scenario scorecard</div></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card-item border-emerald"><strong class="emerald">LIVE DEMO</strong><div style="font-size:0.74rem;margin-top:4px;"><a href="https://marketing-intel-web-qnn2agcdea-uc.a.run.app" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;">marketing-intel-web-qnn2agcdea-uc.a.run.app ↗</a></div></div>
+        <div class="card-item border-blue"><strong class="blue">CUSTOMER DEPLOY</strong><div style="font-size:0.74rem;margin-top:4px;">Clone repo → set GCP_PROJECT_ID → run ./scripts/deploy_gcp.sh or Terraform</div></div>
+        <div class="card-item border-purple"><strong class="purple">FUTURE (v2 Write)</strong><div style="font-size:0.74rem;margin-top:4px;">Guarded Meta/Google/TikTok API execution with RBAC, budget caps &amp; rollback</div></div>
+      </div>
+
+      <aside class="speaker-notes">
+        <div class="notes-head"><span>Speaker Notes</span><span>~90 sec</span></div>
+        <p class="notes-hook">Wrap up by connecting the architecture to daily marketing workflows and offering an immediate live Cloud Run walkthrough.</p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="footerbar no-print">
+    <div class="footer-inner">
+      <div style="display:flex;gap:0.5rem;">
+        <button type="button" id="btnPrev" class="btn btn-outline">← Previous</button>
+        <button type="button" id="btnNext" class="btn active">Next →</button>
+      </div>
+      <div class="dots" id="dotsContainer"></div>
+      <div class="hint">Keys: Arrows navigate · N notes</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const dotsContainer = document.getElementById("dotsContainer");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const btnNotesOn = document.getElementById("btnNotesOn");
+      const btnNotesOff = document.getElementById("btnNotesOff");
+      const btnTheme = document.getElementById("btnTheme");
+      const btnPrint = document.getElementById("btnPrint");
+      const themes = ["auto", "dark", "light"];
+      let idx = 0;
+      let themeIdx = 0;
+
+      const dots = slides.map((_, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dot" + (i === 0 ? " active" : "");
+        b.setAttribute("aria-label", "Slide " + (i + 1));
+        b.addEventListener("click", () => goTo(i));
+        dotsContainer.appendChild(b);
+        return b;
+      });
+
+      function goTo(nextIdx) {
+        idx = Math.max(0, Math.min(slides.length - 1, nextIdx));
+        slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+        dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+        btnPrev.disabled = idx === 0;
+        btnNext.disabled = idx === slides.length - 1;
+      }
+
+      function setNotes(on) {
+        root.dataset.notes = on ? "on" : "off";
+        btnNotesOn.classList.toggle("active", on);
+        btnNotesOff.classList.toggle("active", !on);
+      }
+
+      btnPrev.addEventListener("click", () => goTo(idx - 1));
+      btnNext.addEventListener("click", () => goTo(idx + 1));
+      btnNotesOn.addEventListener("click", () => setNotes(true));
+      btnNotesOff.addEventListener("click", () => setNotes(false));
+      btnPrint.addEventListener("click", () => window.print());
+      btnTheme.addEventListener("click", () => {
+        themeIdx = (themeIdx + 1) % themes.length;
+        const t = themes[themeIdx];
+        root.dataset.theme = t;
+        btnTheme.textContent = "Theme: " + t.charAt(0).toUpperCase() + t.slice(1);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); goTo(idx + 1); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); goTo(idx - 1); }
+        else if (e.key === "n" || e.key === "N") { setNotes(root.dataset.notes !== "on"); }
+      });
+
+      goTo(0);
+    })();
+  </script>
+</body>
+</html>
